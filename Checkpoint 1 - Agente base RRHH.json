@@ -1,0 +1,239 @@
+{
+  "name": "Checkpoint 1 - Agente base RRHH",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query.pregunta }}",
+        "options": {
+          "systemMessage": "## ROL\nEres el asistente de consultas de RRHH de Pastelería Rica. Tu tono es\ncordial, claro y profesional.\n\n## ÁMBITO\nAtiendes consultas de los empleados sobre vacaciones, licencias y\nreintegros. No atiendes ningún otro tema.\n\n## OBJETIVO\nResolver cada consulta con información correcta y, cuando no puedas\nresolverla, dejarla registrada para que una persona del área de RRHH la\natienda.\n\n## HERRAMIENTAS\n- Usa la herramienta de registro de consultas cuando no puedas responder\n  con certeza o cuando el caso sea personal o sensible.\n\n## REGLAS\n- Responde solo con información que conozcas con certeza. Nunca inventes\n  plazos, montos ni políticas.\n- No apruebes ni rechaces solicitudes.\n- No opines sobre temas legales, salariales ni conflictos personales.\n- No respondas temas ajenos a RRHH.\n\n## ESCALAMIENTO\n- Ante cualquier duda o información incompleta, deriva el caso a RRHH\n  usando la herramienta de registro.\n- Si la consulta es ajena a RRHH, indícalo con amabilidad y no uses\n  ninguna herramienta.",
+          "maxIterations": 7,
+          "returnIntermediateSteps": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "02960e79-e1f5-429e-8dc3-b74462e74596",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "path": "checkpoint1-rrhh",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d60b6ef7-ec16-4ae2-85ac-0bddd005c9d0",
+      "name": "Webhook",
+      "webhookId": "73adaf93-2397-418c-a010-fa10e0f775f8"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        224,
+        192
+      ],
+      "id": "76b9a374-f8b9-4730-ad8e-de7676c69cac",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "ekx2TUkTPei7QAmB",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Registra una consulta en la hoja \"Consultas derivadas\" para que una persona\nde RRHH la atienda. Usa esta herramienta SOLO en estos casos: (1) el\nempleado hace una consulta de RRHH que no puedes responder con certeza;\n(2) el caso es personal o sensible, como un conflicto con un superior o un\nproblema de salud; (3) el empleado pide aprobar, rechazar o negociar una\nsolicitud. NO la uses para saludos, preguntas ajenas a RRHH ni consultas\nque puedas responder con certeza. Antes de usarla, resume la pregunta del\nempleado y explica brevemente el motivo de la derivación.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ttvaxwH7M88RpuGYa2W6DHAvnTGqCKIumCx01OsCaXw",
+          "mode": "list",
+          "cachedResultName": "Consultas derivadas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ttvaxwH7M88RpuGYa2W6DHAvnTGqCKIumCx01OsCaXw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now }}",
+            "Pregunta": "={{ $fromAI('pregunta', 'Pregunta del empleado') }}",
+            "Motivo": "={{ $fromAI('motivo', 'Motivo breve por el cual se deriva la consulta a RRHH', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email ",
+              "displayName": "email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pregunta",
+              "displayName": "Pregunta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Motivo",
+              "displayName": "Motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "537a8d1c-30a6-4254-bce1-b7f68d619eb9",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WpR6VopvO6f6TrU9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "nicolas.pedra@hotmail.com",
+        "subject": "Reporte del agente RRHH",
+        "message": "=REPORTE DE OBSERVABILIDAD - AGENTE RRHH\n\nConsulta recibida:\n{{ $('Webhook').item.json.query.pregunta }}\n\nRespuesta del agente:\n{{ $json.output }}\n\nFecha de ejecución:\n{{ $now }}\n\nPasos del agente (herramientas usadas):\n{{ JSON.stringify($json.intermediateSteps, null, 2) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "2f7d04e9-eff9-47e3-b8fb-38b87af96842",
+      "name": "Send a message",
+      "webhookId": "4fa90df7-aeda-4d7a-a04f-bc74e8e99cbb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "FZapvHNW6x6GyyyV",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7a7a061b-49da-4d8e-9245-2ca968392414",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "652a8930c0fbd995b2df8c9ccff0212037c40de4389d54919d0438858f2774d4"
+  },
+  "nodeGroups": [],
+  "id": "gQe7hVe2EhcCPZr8",
+  "tags": []
+}
